@@ -1,0 +1,334 @@
+%%%
+%%% DO NOT INSERT PREAMBLE STEPS
+%%% (e.g. \documentclass, \usepackage, \begin{document})
+%%%
+
+\chapter{Notre microprocesseur}
+
+
+
+% %%%%%%%%%%%%%%%%%%%%%%% MARK: Description
+\section{Description}
+
+% \begin{figure}[!h]
+%     \centering
+%     \includegraphics[width=\linewidth]{microprocesseur.png}
+%     \caption{Notre microprocesseur dans Logisim-Evolution}
+%     \label{fig:microprocesseur_1}
+% \end{figure}
+
+Image \ctodo{ 
+    Décommentez la section ci-dessus dans le code, puis insérer une ou plusieurs images .png ou .jpg de votre microprocesseur tel qu'il est dans votre module "Microprocesseur" sur Logisim-Evolution.
+}
+
+Description \ctodo{
+    Décrivez le fonctionnement de votre microprocesseur. Mettez l'accent sur ce que vous avez fait de spécial pour le TP3 qui mérite l'attention des correcteurs.
+}
+
+
+
+% %%%%%%%%%%%%%%%%%%%%%%% MARK: Problèmes
+\section{L'instruction spécialisée \texttt{cust}}
+
+Description \ctodo{
+    (1) Définissez le comportement sémantique de votre instruction spécialisée d'une manière similaire à ce qui est fait dans la table de l'ISA de l'énoncé.
+
+    % Exemple
+    % sub: \texttt{Regs[rd] <-- Regs[rs1] - Regs[rs2]}
+    
+    (2) Décrivez les instructions que vous avez considérées. Puis, expliquez pourquoi vous avez choisi cette instruction spécialisée plutôt qu'une des autres considérées pour optimiser la performance du programme de tri. (e.g. ses avantages vs les inconvénients des autres) (e.g. le gain en CPI théorique des instructions considérées)
+}
+
+
+
+% %%%%%%%%%%%%%%%%%%%%%%% MARK: Problèmes
+\section{Les problématiques rencontrées}
+
+Description \ctodo{
+    Décrivez toutes les problématiques que vous avez rencontrées dans l'implémentation des deux nouvelles instructions dans l'ISA R12, que ce soit l'utilisation de Logisim-Evolution, la compréhension des concepts et l'implémentation.
+}
+
+
+
+% %%%%%%%%%%%%%%%%%%%%%%% MARK: Objectifs
+\section{Atteinte de l'objectif des programmes de test}
+
+Description \ctodo{
+    Indiquez la réussite de tous les programmes de test. Si un programme de test échoue dans la remise finale de ce TP, vous devez décrire les étapes que vous avez entreprises pour essayer de débugger et trouver l'erreur dans votre microprocesseur.
+}
+
+% Exemple: "Tous les programmes de tests se sont exécutés avec succès."
+
+
+
+% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\chapter{Notre programme \texttt{sort3.asm}}
+
+% %%%%%%%%%%%%%%%%%%%%%%% MARK: Assembleur
+\section{Description du programme}
+
+% Exemple de "branch.o"
+%
+% - Adresse     : Nombre hexadécimal indiquant l'adresse de l'instruction. Commence
+%                   à 0x000 et est incrémentée à chaque nouvelle instruction
+% - Valeur      : Instruction R12 écrite en texte
+% - Commentaire : Description de l'existence de l'instruction
+% - Hexadécimal : Valeur hexadécimal de cette instruction
+%
+% Note: Vous pouvez prendre tous les programmes de tests comme bon exemple de ce que vous devez faire.
+\begin{table}[h!]
+    \centering
+    
+    \begin{tabular}{|c|l|l|c|}
+        \hline
+        \multicolumn{4}{|c|}{Mémoire d'instructions (fichier \texttt{tp3\_tXX\_sort3.asm})} \\ \hline
+        
+        Adresse & Valeur & Commentaire & Hexadécimal \\ \hline
+        
+        0x000
+            & \texttt{%
+                addi R3, R3, \#3
+                }
+            & R3 = 3
+            & 0x4f3
+            \\ \hline
+        0x001
+            & \cellcolor[HTML]{32CB00}{\texttt{%
+                bz R2, \#2
+                }}
+            & Branch to address 3
+            & 0xe82
+            \\ \hline
+        0x002
+            & \texttt{%
+                addi R3, R3, \#4
+                }
+            & R3 = 7
+            & 0x4f4
+            \\ \hline
+        
+        \cellcolor[HTML]{32CB00} 0x003  
+            & \texttt{%
+                sd R3, R2, \#0
+                }
+            & write digits{[}2:0{]} = 003
+            & 0xbe0
+            \\ \hline
+        0x004
+            & \texttt{%
+                ld R0, R0, \#3
+                }
+            & R0 = stop value
+            & 0xa03
+            \\ \hline
+        0x005
+            & \texttt{%
+                ld R1, R1, \#4
+                }
+            & R1 = stop address
+            & 0xa54
+            \\ \hline
+        0x006
+            & \texttt{%
+                sd R0, R1, \#0
+                }
+            & stop clock
+            & 0xb10
+            \\ \hline
+    \end{tabular}
+    
+    \caption{Notre programme de tri (\#3).}
+    \label{tab:sort3_program}
+\end{table}
+
+Présentation \ctodo{
+    Présentez l'assembleur de votre programme de tri \texttt{tp3\_tXX\_sort3.asm} dans le tableau ci-haut en respectant ce que chaque colonne doit contenir et l'utilisation des couleurs pour indiquer les branchements. Voir le commentaire dans le code.
+}
+
+Description \ctodo{
+    Décrivez comment votre programme fonctionne et solutionne correctement le problème proposé dans l'énoncé du TP. Votre explication doit être simple à comprendre.
+}
+
+
+
+% %%%%%%%%%%%%%%%%%%%%%%% MARK: Évolution
+\section{Évolution de la performance des programmes de tri}
+
+\begin{figure}[h!]
+    \centering
+
+    \begin{tikzpicture}
+
+    % Left y-axis
+    \begin{axis}[
+            name=leftaxis,
+            width=13cm,
+            height=8cm,
+            ymin=0,
+            ymax=800, % MODIFY %%%%%%%%%%%%%
+            xmin=0.0,
+            xmax=18,
+            %
+            ylabel={Nombre de cyles},
+            axis y line*=left,
+            axis x line*=bottom,
+            %
+            xtick={1.5,4.5,7.5,10.5,13.5,16.5},
+            xticklabels={
+                P1,
+                P2,
+                P3,
+                P4,
+                P5,
+                P6,
+            },
+            %
+            bar width=12pt,
+            nodes near coords,
+            every node near coord/.append style={
+                font=\small,
+                anchor=south,
+                yshift=2pt
+            }
+        ]
+
+        % First bar in each pair: left y-axis
+        \addplot+[ybar, fill=red] coordinates {(1,
+            800 % MODIFY %%%%%%%%%%%%%
+        )};
+
+        \addplot+[ybar, fill=magenta] coordinates {(4,
+            710 % MODIFY %%%%%%%%%%%%%
+        )};
+
+        \addplot+[ybar, fill=orange] coordinates {(7,
+            650 % MODIFY %%%%%%%%%%%%%
+        )};
+
+        \addplot+[ybar, fill=yellow] coordinates {(10,
+            630 % MODIFY %%%%%%%%%%%%%
+        )};
+
+        \addplot+[ybar, fill=green] coordinates {(13,
+            600 % MODIFY %%%%%%%%%%%%%
+        )};
+
+        \addplot+[ybar, fill=green] coordinates {(16,
+            550 % MODIFY %%%%%%%%%%%%%
+        )};
+
+    \end{axis}
+
+    % Right y-axis
+    \begin{axis}[
+            at={(leftaxis.south east)},
+            anchor=south east,
+            width=13cm,
+            height=8cm,
+            ymin=0,
+            ymax=50, % MODIFY %%%%%%%%%%%%%
+            xmin=0.0,
+            xmax=17 +1,
+            %
+            ylabel={Nombre d'instructions},
+            ylabel style={
+                at={(axis description cs:1.17,0.5)},
+                anchor=south,
+                rotate=-180
+            },
+            axis y line*=right,
+            axis x line=none,
+            %
+            xtick={},
+            ytick pos=right,
+            %
+            bar width=12pt,
+            nodes near coords,
+            every node near coord/.append style={
+                font=\small,
+                anchor=south,
+                yshift=2pt
+            }
+        ]
+
+        % Second bar in each pair: right y-axis
+        \addplot+[ybar, fill=red] coordinates {(2,
+            20 % MODIFY %%%%%%%%%%%%%
+        )};
+
+        \addplot+[ybar, fill=magenta] coordinates {(5,
+            18 % MODIFY %%%%%%%%%%%%%
+        )};
+
+        \addplot+[ybar, fill=orange] coordinates {(8,
+            16 % MODIFY %%%%%%%%%%%%%
+        )};
+
+        \addplot+[ybar, fill=yellow] coordinates {(11,
+            15 % MODIFY %%%%%%%%%%%%%
+        )};
+
+        \addplot+[ybar, fill=green] coordinates {(14,
+            15 % MODIFY %%%%%%%%%%%%%
+        )};
+
+        \addplot+[ybar, fill=green] coordinates {(17,
+            13 % MODIFY %%%%%%%%%%%%%
+        )};
+    \end{axis}
+
+    \end{tikzpicture}
+
+    \caption{La performance de nos programmes de tri à travers le développement.}
+    \label{tab:sort_performance_evolution}
+\end{figure}
+
+
+
+Performance \ctodo{
+    Indiquez la performance de vos programmes de tri tel qu'écrit à la Section 1.4 de l'énoncé, en nombre de cycles d'horloge après son arrêt, et en nombre d'instructions dans l'assembleur.
+    
+    Note: Vous devez seulement modifier les nombres pointés par "MODIFY".
+}
+
+Analyse \ctodo{
+    % Note: cette section vaut beaucoup dans la balance des points pour le rapport.
+
+    Réalisez une analyse d'au moins une demie page sur l'évolution de la performance de votre microprocesseur sur le programme de tri à travers tous les TPs. Vous *pouvez* répondre aux questions suivantes pour faire votre analyse :
+    
+    - Quel est le CPI de chacun des programmes (avec les données dans une table) ?
+    - Quelles améliorations significatives de la performance peut-on distinguer ?
+    - À quoi est dû ces améliorations significatives ?
+    - Quelle est l'optimisation qui a amélioré le plus la performance ?
+    - Est-ce que le gain en performance vaut la peine par rapport à l'ajout de complexité dans votre microprocesseur pour une optimisation donnée ?
+    - (autres questions intéressantes...)
+}
+
+
+
+% %%%%%%%%%%%%%%%%%%%%%%% MARK: Future
+\section{Future TP4}
+
+Compréhension \ctodo{
+    % Note: cette section vaut beaucoup dans la balance des points pour le rapport.
+
+    (1) Identifiez le principal goulot d'étranglement de performance dans votre microprocesseur pour exécuter des programmes de manière générale.
+    
+    (2) Selon vous, serait-il plus pertinent de le résoudre par :
+        - Une modification du jeu d'instructions (i.e. ISA)
+        - Une amélioration microarchitecturale du processeur (e.g. cache L2, branch prediction, speculative execution)
+        - Une optimisation du code assembleur des programmes
+    
+    (3) Justifiez votre choix à l'aide de mesures quantitatives (nombre de cycles, CPI théorique, nombre d'instructions) sur le programme de tri, puis (4) estimez le gain de performance attendu et (5) discutez des compromis introduits en termes de complexité hardware.
+}
+
+
+
+% %%%%%%%%%%%%%%%%%%%%%%% MARK: Bonus
+\section{Bonus}
+
+Bonus \ctodo{
+    Mentionnez (1) si vous souhaitez être évalué pour le bonus, (2) la catégorie dans laquelle vous vous inscrivez, et (3) décrivez les caractéristiques de performance de votre programme fonctionnel qui suggèrent que votre remise est la meilleure.
+}
